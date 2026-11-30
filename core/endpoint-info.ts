@@ -66,9 +66,14 @@ export function dtoLink(meta: DtoMeta | null | undefined, svc?: Service): Source
   return codeLink(svc ?? ({} as Service), { repo: s.repo, commit: s.ref, file: s.file, line: s.line });
 }
 
+/** CR #151: a catch-all consumer lists only "*" as its events; it has one message shape, so it takes a Message DTO like a plain consumer. */
+export function catchAllEvents(i: Pick<Ingress, 'events'>): boolean {
+  return !!i.events?.length && i.events.every((e: any) => (typeof e === 'string' ? e : e?.type) === '*');
+}
+
 /** Which DTOs make sense for an endpoint: queues and topics carry one message, a GET has no body, a cron has none. */
 export function dtoSlots(i: Ingress): { slots: { role: DtoRole; label: string }[]; note: string | null } {
-  if (i.events?.length) return { slots: [], note: null }; // messages are described per event type
+  if (i.events?.length && !catchAllEvents(i)) return { slots: [], note: null }; // messages are described per event type
   if (rpcServed(i)) return { slots: [{ role: 'request', label: 'Request' }, { role: 'response', label: 'Response' }], note: null }; // an RPC command (0.19.0)
   switch (i.transport) {
     case 'sqs': case 'sns': case 'amqp': case 'eventbridge': return { slots: [{ role: 'request', label: 'Message' }], note: null };
@@ -123,7 +128,7 @@ export function endpointInfo(g: GraphIndex, service: string, ingressId: string, 
   const { slots, note } = dtoSlots(ingress);
   const pathParams = pathParamsOf(ingress).map((p) => ({ ...p, link: p.source ? codeLink(svc, p.source) : null }));
   // #98: a route whose only input is its path parameters has no request or response shape to show.
-  const pathOnly = pathParams.length > 0 && !dtos.length && !ingress.events?.length;
+  const pathOnly = pathParams.length > 0 && !dtos.length && !(ingress.events?.length && !catchAllEvents(ingress));
   return {
     service, ingress, method: httpMethod(ingress), handler, source: sourceLink(svc, handler), harvestedAt: svc.harvestedAt, note: pathOnly ? null : note, pathParams,
     definedAt: codeLink(svc, ingress.source),

@@ -75,6 +75,7 @@
  "demo-ws-gw/in.ws.connect": "12a7fc40c37424",
  "device-hub/in.addClientDevice": "0460ce2f1dd379",
  "device-hub/in.cpForward": "010de4ef09587e",
+ "device-info-consumer/in.report": "0054452fc9a8a3",
  "device-push/in.pushUpdates": "011e1f985189ec",
  "dpc-worker/in.rpcDeviceGet": "1889abd1ea0d5a",
  "dpc-worker/in.rpcZoneLookup": "120e916ceb4d6c",

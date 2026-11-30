@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readSample, sampleManifests, startApp, SAMPLES } from './helpers.ts';
-import { repoUrl } from '../core/endpoint-info.ts';
+import { repoUrl, catchAllEvents, dtoSlots } from '../core/endpoint-info.ts';
 
 let app: Awaited<ReturnType<typeof startApp>>;
 before(async () => {
@@ -104,5 +104,30 @@ test('MCP get_endpoint_info returns code link and DTOs', async () => {
   const info = JSON.parse(r.body.result.content[0].text);
   assert.ok(info.source.url.includes('/blob/'));
   assert.deepEqual(info.slots.map((x: any) => [x.role, !!x.dto]), [['request', true], ['response', true]]);
+});
+
+test('CR #151: catchAllEvents and dtoSlots for "*" events', () => {
+  const ing = (events?: any) => ({ transport: 'sqs', bindKey: 'sqs:q', ...(events ? { events } : {}) }) as any;
+  const star = (t: string) => ({ type: t });
+  assert.equal(catchAllEvents(ing([star('*')])), true);
+  assert.equal(catchAllEvents(ing(['*', '*'])), true);
+  assert.equal(catchAllEvents(ing([star('*'), star('*')])), true);
+  assert.equal(catchAllEvents(ing([star('*'), star('x')])), false);
+  assert.equal(catchAllEvents(ing([star('x')])), false);
+  assert.equal(catchAllEvents(ing()), false);
+  assert.equal(catchAllEvents(ing([])), false);
+  assert.deepEqual(dtoSlots(ing([star('*')])).slots, [{ role: 'request', label: 'Message' }]);
+  assert.deepEqual(dtoSlots(ing([star('*'), star('x')])).slots, []);
+  assert.deepEqual(dtoSlots(ing([star('x')])).slots, []);
+  assert.deepEqual(dtoSlots(ing()).slots, [{ role: 'request', label: 'Message' }]);
+});
+
+test('CR #151: a catch-all sqs ingress takes a request DTO; named events still do not', async () => {
+  const path = '/api/envs/prod/dtos/device-info-consumer/request/in.deviceInfo';
+  assert.equal((await app.call('PUT', path, { deviceId: 'd1' })).status, 200);
+  const got = await app.call('GET', '/api/envs/prod/endpoints/device-info-consumer/in.deviceInfo');
+  assert.deepEqual(got.body.slots.map((x: any) => x.label), ['Message']);
+  assert.deepEqual(got.body.slots[0].dto.content, { deviceId: 'd1' });
+  assert.equal((await app.call('PUT', '/api/envs/prod/dtos/account-lambda-device-events/request/in.loggedOut', { a: 1 })).status, 400);
 });
 
