@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "device-info-consumer",
+    "kind": "lambda",
+    "team": "account-platform",
+    "repo": "github.com/acme/device-info-consumer",
+    "language": "typescript",
+    "description": "Demo (CR #151): an SQS consumer whose handler takes any message, harvested with events [\"*\"] (fed by its own POST /device-info route). The queue endpoint takes a Message DTO like a plain queue consumer."
+  },
+  "version": 1,
+  "harvestedAt": "2026-11-30T08:00:00Z",
+  "commit": "151c0de",
+  "functions": [
+    { "id": "report", "name": "report", "file": "src/api.ts", "line": 6, "steps": [
+      { "seq": 1, "type": "egress", "target": "out.info", "mode": "async", "operation": "SendMessage device-info-queue" }
+    ] },
+    { "id": "onDeviceInfo", "name": "onDeviceInfo", "file": "src/handler.ts", "line": 12, "steps": [] }
+  ],
+  "ingress": [
+    {
+      "id": "in.report",
+      "bindKey": "http:POST device-info-consumer/device-info",
+      "transport": "http",
+      "handler": "report",
+      "entryPoint": true,
+      "details": { "method": "POST", "path": "/device-info" }
+    },
+    {
+      "id": "in.deviceInfo",
+      "bindKey": "sqs:device-info-queue",
+      "transport": "sqs",
+      "handler": "onDeviceInfo",
+      "entryPoint": false,
+      "events": [{ "type": "*", "handler": "onDeviceInfo" }]
+    }
+  ],
+  "egress": [
+    { "id": "out.info", "bindKey": "sqs:device-info-queue", "transport": "sqs", "mode": "async", "source": { "file": "src/api.ts", "line": 9 }, "events": ["device.info.reported"] }
+  ],
+  "channels": []
+}

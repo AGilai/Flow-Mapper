@@ -5,6 +5,10 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
+## Unreleased
+
+- CR #151: an ingress whose events are all "*" (catch-all consumer) takes a request DTO (Message) like a plain consumer; ingresses with named events are unchanged.
+
 ## 0.72.1 (2026-11-23): #150 invite temporary password
 
 - Fix #150: Invite people sets a 16-char alphanumeric temporary password, so the invite email shows it intact.

@@ -410,7 +410,7 @@ last path segment and may contain `/`.
 | `PUT /api/envs/:env/dtos/:service/:role/:ingress` | body is the DTO JSON; replaces an existing one. Query `status=404` for an error response, `meta=<url-encoded JSON>` for provenance (use the bulk load for large meta) |
 | `DELETE /api/envs/:env/dtos/:service/:role/:ingress` | remove one; add `?status=404` for an error response |
 
-An ingress that lists `events` takes no endpoint DTO: its messages are described per event type.
+An ingress that lists `events` takes no endpoint DTO: its messages are described per event type. Exception (CR #151): an ingress whose events are all `"*"` (a catch-all consumer) takes a request DTO (`Message` on a queue) like a plain consumer.
 
 ## Event types
 

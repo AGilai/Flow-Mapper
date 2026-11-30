@@ -422,6 +422,10 @@
         },
         "$defs": { "id": { "type": "string", "description": "Opaque id", "pattern": "^[a-z]_[0-9a-f]+$" } }
       }
+    },
+    {
+      "service": "device-info-consumer", "ingress": "in.deviceInfo", "role": "request",
+      "content": { "deviceId": "dev_7c21", "firmware": "2.4.1", "battery": 87, "reportedAt": "2026-11-30T08:15:00Z" }
     }
   ]
 }
