@@ -19,7 +19,7 @@
 .fh-src { order: 91; }
 
 /* ---- the popover ---- */
-.scn-pop { position: fixed; z-index: 60; width: min(400px, calc(100vw - 16px)); max-height: min(70vh, 560px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-panel); }
+.scn-pop { position: fixed; z-index: 60; width: min(400px, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: min(70vh, 560px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-panel); }
 .scn-h { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; padding: 12px 14px 8px; font-size: var(--fs-sm); }
 .scn-list { overflow: auto; padding: 0 14px 10px; display: grid; gap: 12px; }
 .scn-d { display: grid; gap: 4px; min-width: 0; }

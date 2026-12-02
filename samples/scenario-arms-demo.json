@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "certificate-issuer",
+    "kind": "service",
+    "team": "platform",
+    "repo": "github.com/acme/certificate-issuer",
+    "language": "typescript",
+    "description": "Demo of the Scenario popover (0.72.4): one either/or decision with three arms whose steps are plain notes, so choosing an arm must change what is drawn",
+    "tags": ["demo"]
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-02T08:00:00Z",
+  "commit": "c0ffee1",
+  "ingress": [
+    { "id": "in.issue", "bindKey": "http:POST certificate-issuer/certificates", "transport": "http", "handler": "Issuer.issue", "entryPoint": true, "details": { "method": "POST", "path": "/certificates" } }
+  ],
+  "resources": [
+    { "id": "issuerDb", "kind": "postgres", "name": "issuer-db.certificates", "bindKey": "postgres:issuer-db/certificates" }
+  ],
+  "functions": [
+    {
+      "id": "Issuer.issue",
+      "name": "Issuer.issue",
+      "file": "src/issuer.ts",
+      "line": 20,
+      "steps": [
+        { "seq": 1, "type": "resource", "target": "issuerDb", "operation": "select", "access": "read", "source": { "file": "src/issuer.ts", "line": 24 } },
+        { "seq": 2, "type": "call", "kind": "leaf", "operation": "sign the certificate", "note": "issuance succeeded", "altGroup": "issue-result", "condition": "signed", "source": { "file": "src/issuer.ts", "line": 30 } },
+        { "seq": 3, "type": "resource", "target": "issuerDb", "operation": "insert", "access": "write", "altGroup": "issue-result", "condition": "signed", "source": { "file": "src/issuer.ts", "line": 31 } },
+        { "seq": 4, "type": "call", "kind": "leaf", "operation": "reject the request", "note": "409 key reuse", "altGroup": "issue-result", "condition": "key reused", "source": { "file": "src/issuer.ts", "line": 36 } },
+        { "seq": 5, "type": "call", "kind": "leaf", "operation": "retry later", "note": "signer unavailable", "altGroup": "issue-result", "condition": "signer down", "source": { "file": "src/issuer.ts", "line": 41 } }
+      ]
+    }
+  ]
+}
