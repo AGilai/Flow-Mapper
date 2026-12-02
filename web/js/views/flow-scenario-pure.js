@@ -106,6 +106,14 @@ export function readQuery(query) {
   return { decoded: decodeChoose(query.get('ch')), detail: d === 'full' || d === 'external' || d === 'simple' ? d : null, open: new Set((query.get('open') ?? '').split(',').map((x) => x.trim()).filter(Boolean)) };
 }
 
+/** Where the Scenario popover goes (0.72.4): under the chip, its LEFT edge on the chip's left when it fits to the right, else its right edge on the chip's right, always inside the window
+ *  (`margin` from every edge; the width shrinks to `vw - 2 * margin` in a narrow window). `chip`: { left, right, bottom } (a bounding rect), `vw`: the window width. -> { left, top, width }. */
+export function popPlace(chip, vw, width = 400, margin = 8) {
+  const w = Math.min(width, Math.max(0, vw - 2 * margin));
+  const left = chip.left + w <= vw - margin ? chip.left : chip.right - w;
+  return { left: Math.round(Math.min(Math.max(margin, left), vw - margin - w)), top: Math.round(chip.bottom + 6), width: w };
+}
+
 /** "6 steps", "6–7 steps" from `counts.messages` ({min, max}); `per`: the range reads "per path". */
 export function stepsText(counts, per = false) {
   const c = counts?.messages ?? counts;

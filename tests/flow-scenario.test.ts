@@ -148,3 +148,15 @@ test('edit mode of a design draft: every decision starts on All, a later one too
   P.seedAll(decisions, view, s2, false);
   assert.equal(view.size, 0, 'outside edit mode the first arm stays the default');
 });
+
+test('popPlace: the popover stays inside the window and prefers the chip\'s left edge', () => {
+  const chip = (left: number, w = 100) => ({ left, right: left + w, bottom: 50 });
+  assert.deepEqual(P.popPlace(chip(300), 1440), { left: 300, top: 56, width: 400 }, 'room to the right: left edges line up');
+  assert.deepEqual(P.popPlace(chip(1200), 1440), { left: 900, top: 56, width: 400 }, 'no room to the right: right edges line up');
+  for (const vw of [1440, 1100, 800, 500, 320]) for (const x of [0, 5, 120, 400, 700, vw - 100]) {
+    const r = P.popPlace(chip(x), vw);
+    assert.ok(r.left >= 8 && r.left + r.width <= vw - 8, `vw ${vw} chip ${x}: ${JSON.stringify(r)}`);
+    assert.ok(r.width <= 400);
+  }
+  assert.equal(P.popPlace(chip(10), 320).width, 304, 'a narrow window shrinks the popover');
+});

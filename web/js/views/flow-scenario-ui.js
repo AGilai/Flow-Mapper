@@ -6,7 +6,7 @@ import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { armSelect, lockReason, depBadge } from './flow-decision-draw.js';
 import { levelOf, srcText } from './flow-decision-rows.js';
-import { changedCount } from './flow-scenario-pure.js';
+import { changedCount, popPlace } from './flow-scenario-pure.js';
 
 const stop = (fn) => (ev) => { ev.preventDefault(); ev.stopPropagation(); fn(ev); }; // the header row is a <summary>: a click on a control must not fold the description
 
@@ -41,7 +41,8 @@ export function createScenarioUi({ scen, st, srcUrl = () => null }) {
   }
   function place() {
     const r = chip.getBoundingClientRect();
-    pop.style.top = `${Math.round(r.bottom + 6)}px`; pop.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
+    const at = popPlace(r, innerWidth);
+    pop.style.top = `${at.top}px`; pop.style.left = `${at.left}px`; pop.style.width = `${at.width}px`; pop.style.right = 'auto';
   }
   function open() {
     pop = h('div.scn-pop', { role: 'dialog', 'aria-label': 'Scenario', 'data-qa': 'scenario-pop' });
