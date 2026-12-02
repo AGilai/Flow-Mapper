@@ -5,6 +5,10 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
+## Unreleased
+
+UI: a flow that starts at a queue keeps the queue directly before its owner's subsystem band (it joins the band), so the subsystem is not split by another one.
+
 ## 0.72.2 (2026-11-30): CR #151 DTO on catch-all ingress
 
 - CR #151: an ingress whose events are all "*" (catch-all consumer) takes a request DTO (Message) like a plain consumer; ingresses with named events are unchanged.

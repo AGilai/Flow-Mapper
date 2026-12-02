@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "lo-ec-agent",
+    "kind": "client-app",
+    "team": "edge",
+    "repo": "github.com/acme/lo-ec-agent",
+    "language": "typescript",
+    "description": "Demo (lane order): a client app (subsystem Agent) that receives a push from lo-ec-ctrl."
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-02T09:00:00Z",
+  "commit": "72c0001",
+  "functions": [],
+  "ingress": [
+    {
+      "id": "in.push.NETWORK_ONUPDATE",
+      "bindKey": "socket:tls/lo-ec-agent/NETWORK_ONUPDATE",
+      "transport": "socket",
+      "entryPoint": false,
+      "events": [
+        "NETWORK_ONUPDATE"
+      ],
+      "details": {
+        "protocol": "tls",
+        "event": "NETWORK_ONUPDATE",
+        "direction": "push"
+      }
+    }
+  ],
+  "egress": [],
+  "resources": []
+}

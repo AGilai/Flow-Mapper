@@ -79,3 +79,18 @@ test('#139: a store whose owner has no lifeline sits right after its first acces
     msg('svc:a1', 'res:redis:a1/k', { kind: 'resource', owner: 'a1' }), msg('svc:a2', 'ch:sqs:q')];
   assert.deepEqual(ids(groupedOrder(parts, messages, gr)), ['a1', 'res:redis:a1/k', 'a2', 'ch:sqs:q', 'b1', 'res:redis:zz/k']);
 });
+
+// A subsystem is never split: the entry queue pins its owner's group (screenshot shape: queue owned by a Platform/SDP component, an Agent client app earlier in the env order).
+const PATH2: Record<string, string> = { ctl: 'platform/sdp', cache: 'platform/sdp', agent: 'agent', other: 'platform/other' };
+const gr2 = { groupOf: (s: string) => PATH2[s] ?? '', order: ['agent', 'platform', 'platform/other', 'platform/sdp'] };
+const queue = { id: 'ch:amqp:q', label: 'q', kind: 'channel', owner: 'ctl' } as Participant;
+const contiguous = (list: string[], g: (s: string) => string) => { const seen: string[] = []; for (const s of list) { const k = g(s).split('/')[0]; if (k && seen.at(-1) !== k) { assert.ok(!seen.includes(k), `${k} split in ${list}`); seen.push(k); } } };
+
+test('entry queue: its owner band follows it, no subsystem is split by the Agent lane', () => {
+  const parts = [queue, svc('agent'), svc('ctl'), svc('other'), svc('cache'),
+    { id: 'res:db:ctl/d', label: 'd', kind: 'resource' } as Participant];
+  const messages = [msg('ch:amqp:q', 'svc:ctl'), msg('svc:ctl', 'svc:agent'), msg('svc:ctl', 'svc:other'), msg('svc:ctl', 'svc:cache'), msg('svc:cache', 'res:db:ctl/d', { kind: 'resource', owner: 'ctl' })];
+  const out = ids(groupedOrder(parts, messages, gr2));
+  assert.deepEqual(out.slice(0, 4), ['ch:amqp:q', 'ctl', 'res:db:ctl/d', 'cache']);
+  contiguous(out.filter((x) => PATH2[x]), (s) => PATH2[s]);
+});

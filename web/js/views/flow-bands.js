@@ -28,6 +28,8 @@ export function groupColumns(columns, subOf, subOf2 = () => '', ranked = []) {
   const keyOf = (c) => `${subOf(c.service)}\n${subOf2(c.service) ?? ''}`, order = [];
   // 0.60.1 (#127): the caller (column 0) is pinned but its subsystem still ranks first, so its other components follow it under one band
   const c0 = columns[0]; if (c0 && isSvc(c0) && subOf(c0.service)) { order.push(subOf(c0.service)); order.push(keyOf(c0)); }
+  // a flow that starts at a queue/topic: its owner's subsystem ranks first too, so the entry queue is followed by its owner's band
+  if (c0 && isCh(c0) && c0.owner && subOf(c0.owner)) for (const k of [subOf(c0.owner), `${subOf(c0.owner)}\n${subOf2(c0.owner) ?? ''}`]) if (!order.includes(k)) order.push(k);
   for (const k of ranked) if (!order.includes(k)) order.push(k); // #138: the environment's own order (flow-group.js `rankedKeys`): a subsystem, its own components, then its second level in order; what it does not name follows by first appearance
   for (const i of slots) { const k = subOf(columns[i].service), l = keyOf(columns[i]); if (!order.includes(k)) order.push(k); if (!order.includes(l)) order.push(l); }
   const rank = (c) => order.indexOf(subOf(c.service)) * 1e4 + order.indexOf(keyOf(c)) / 1e3;

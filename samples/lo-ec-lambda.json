@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "lo-ec-lambda",
+    "kind": "lambda",
+    "team": "edge",
+    "repo": "github.com/acme/lo-ec-lambda",
+    "language": "typescript",
+    "description": "Demo (lane order): lambda in the same subsystem as lo-ec-ctrl; refreshes a cache store."
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-02T09:00:00Z",
+  "commit": "72c0001",
+  "functions": [
+    {
+      "id": "cache",
+      "name": "cache",
+      "file": "src/cache.ts",
+      "line": 5,
+      "steps": [
+        {
+          "seq": 1,
+          "type": "resource",
+          "target": "cacheDb",
+          "operation": "put profile"
+        }
+      ]
+    }
+  ],
+  "ingress": [
+    {
+      "id": "in.cache",
+      "bindKey": "http:POST lo-ec-lambda/cache",
+      "transport": "http",
+      "handler": "cache"
+    }
+  ],
+  "egress": [],
+  "resources": [
+    {
+      "id": "cacheDb",
+      "kind": "dynamodb",
+      "name": "lo-ec-profile-cache",
+      "bindKey": "dynamodb:lo-ec-profile-cache"
+    }
+  ]
+}

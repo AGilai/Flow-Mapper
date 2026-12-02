@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "lo-ec-ctrl",
+    "kind": "service",
+    "team": "edge",
+    "repo": "github.com/acme/lo-ec-ctrl",
+    "language": "typescript",
+    "description": "Demo (lane order): consumes the queue lo-ec.global-event-channel that it declares; the flow starts at that queue. Its subsystem (Devices) comes after Agent in the env order, but the entry queue stays directly before its owner's band."
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-02T09:00:00Z",
+  "commit": "72c0001",
+  "functions": [
+    {
+      "id": "onEvent",
+      "name": "onEvent",
+      "file": "src/event.ts",
+      "line": 8,
+      "steps": [
+        {
+          "seq": 1,
+          "type": "resource",
+          "target": "ctrlDb",
+          "operation": "updateOne devices"
+        },
+        {
+          "seq": 2,
+          "type": "egress",
+          "target": "o.lambda"
+        },
+        {
+          "seq": 3,
+          "type": "egress",
+          "target": "o.push",
+          "event": "NETWORK_ONUPDATE"
+        }
+      ]
+    }
+  ],
+  "ingress": [
+    {
+      "id": "in.event",
+      "bindKey": "amqp-queue:lo-ec.global-event-channel",
+      "transport": "amqp",
+      "handler": "onEvent",
+      "entryPoint": true
+    }
+  ],
+  "egress": [
+    {
+      "id": "o.lambda",
+      "bindKey": "http:POST lo-ec-lambda/cache",
+      "transport": "http",
+      "mode": "sync"
+    },
+    {
+      "id": "o.push",
+      "bindKey": "socket:tls/lo-ec-agent/NETWORK_ONUPDATE",
+      "transport": "socket",
+      "events": [
+        "NETWORK_ONUPDATE"
+      ],
+      "details": {
+        "protocol": "tls",
+        "event": "NETWORK_ONUPDATE",
+        "direction": "push"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "ctrlDb",
+      "kind": "mongodb",
+      "name": "lo-ec.devices",
+      "bindKey": "mongodb:lo-ec-db/devices"
+    }
+  ],
+  "channels": [
+    {
+      "bindKey": "amqp-queue:lo-ec.global-event-channel",
+      "kind": "amqp-queue",
+      "name": "lo-ec.global-event-channel"
+    }
+  ]
+}
