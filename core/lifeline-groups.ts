@@ -19,9 +19,12 @@ export function groupedOrder(parts: Participant[], messages: Message[], gr: Grou
   if (!svcs.some((p) => gr.groupOf(p.service!))) return null;
   const head = parts[0];
   const keys = [...gr.order];   // env order first, then what only a groupPath names (first appearance)
-  const pinned = head && isSvc(head) && gr.groupOf(head.service!) ? top(gr.groupOf(head.service!)) : '';
+  const hs = head && isSvc(head) ? head.service! : head?.kind === 'channel' && head.owner && svcs.some((p) => p.service === head.owner) ? head.owner : '';   // a flow that starts at a channel: its owner's group is pinned like a service head's
+  const pinned = hs && gr.groupOf(hs) ? top(gr.groupOf(hs)) : '';
   if (pinned) { const i = keys.indexOf(pinned); if (i >= 0) keys.splice(i, 1); keys.unshift(pinned); }
+  const pinned2 = hs && head.kind === 'channel' && gr.groupOf(hs).includes('/') ? two(gr.groupOf(hs)) : '';
   for (const p of svcs) { const g = gr.groupOf(p.service!); for (const k of g ? [top(g), two(g)] : []) if (!keys.includes(k)) keys.push(k); }
+  if (pinned2) { const i = keys.indexOf(pinned2); if (i >= 0) keys.splice(i, 1); keys.splice(keys.indexOf(pinned) + 1, 0, pinned2); }
   const rank = (p: Participant): [number, number] => { const g = gr.groupOf(p.service!); return [keys.indexOf(top(g)), g.includes('/') ? keys.indexOf(two(g)) : -1]; };
 
   const grouped = svcs.filter((p) => gr.groupOf(p.service!) && !p.external && p !== head);

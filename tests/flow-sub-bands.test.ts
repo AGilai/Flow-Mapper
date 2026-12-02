@@ -78,3 +78,11 @@ test('loneBandSpans: a one-lane band whose label is wider than its head widens t
   assert.deepEqual(loneBandSpans(runs, 4, (r: any) => (r.key === 'a' ? 200 : 100), 124), [{ a: 0, b: 1, need: 170 }]);
   assert.ok(bandLabelPx('Platform security', { icon: true }) > 124);
 });
+
+test('groupColumns: an entry queue is followed by its owner band, which merges with it; the Agent lane does not split the subsystem', () => {
+  const S: Record<string, string> = { ctl: 'platform', cache: 'platform', agent: 'agent' };
+  const q = { id: 'ch:q', kind: 'source', transport: 'amqp', label: 'q', owner: 'ctl' };
+  const out = groupColumns([q, svc('agent'), svc('ctl'), svc('cache')], (s: string) => S[s] ?? '', () => '', ['agent', 'platform']);
+  assert.deepEqual(names(out), ['ch:q', 'ctl', 'cache', 'agent']);
+  assert.deepEqual(subBands(out, new Set(), (s: string) => S[s] ?? '').map((b: any) => [b.key, b.from, b.to]), [['platform', 0, 2], ['agent', 3, 3]]);
+});

@@ -323,6 +323,18 @@
     },
     {
       "name": "lo-hi-db"
+    },
+    {
+      "name": "lo-ec-ctrl",
+      "groupPath": "devices"
+    },
+    {
+      "name": "lo-ec-lambda",
+      "groupPath": "devices"
+    },
+    {
+      "name": "lo-ec-agent",
+      "groupPath": "agent"
     }
   ],
   "createdBy": "seed"
