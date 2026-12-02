@@ -5,7 +5,7 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
-## Unreleased
+## 0.72.4 (2026-12-02): Scenario popover and arm choice
 
 - UI: the Scenario popover stays inside the window (it opened off the left edge in a narrow window). An either/or arm made of plain notes now draws its notes on their component, so choosing that arm changes the drawn flow (it drew nothing before).
 
