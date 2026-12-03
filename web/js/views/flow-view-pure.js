@@ -21,7 +21,7 @@ export function nonDefault(o) {
   const out = [];
   if (o.bands === false) out.push('Group by subsystem');
   if (o.stores === false) out.push('Data stores');
-  if (o.storeRow === false) out.push('Store instance row');
+  if (o.storeRow === true) out.push('Store instance row');
   if (o.frontier === true) out.push('Frontier');
   if (o.merge === false) out.push('One arrow per target');
   if (o.order === 'calls') out.push('Order');

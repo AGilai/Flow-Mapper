@@ -51,7 +51,7 @@ export function createFlowRender({ trace, tree, key, ancestors = [], sticky = tr
       participantMenu(p, x, y, { trace, openEntry: host.openEntry, openPane: host.openPane });
     },
     onStore: sh.onStore && !depth ? (c, ev) => sh.onStore(c, ev) : undefined, // #86: a Redis or Mongo head opens the store panel (the top lane's only)
-    onHeadTip: (c, el) => (c ? headCard.show(c.service, el) : headCard.hide()), // #149: the card with the About's first section; the <title> of a service head is gone
+    onHeadTip: (c, el) => (!c ? headCard.hide() : c.kind === 'resource' ? headCard.showStore(c, el) : headCard.show(c.service, el)), // #149: the card with the About's first section; the <title> of a service head is gone
     onBand: host.openPane ? (key) => host.openPane({ kind: 'subsystem', key }) : undefined,
     onNum: (label) => { top()?.reveal(label); }, // a number tile at a queue: open that row of the list below (a card opens in place)
     onNumHover: (labels, on) => labels.forEach((l) => top()?.rowNode(l)?.classList.toggle('hl', on)),
@@ -64,7 +64,7 @@ export function createFlowRender({ trace, tree, key, ancestors = [], sticky = tr
     const lo = laneOpts();
     const msgs = trace.messages.filter((m) => m.depth <= lo.maxDepth);
     const build = (drawnAt) => { const b = buildLane(msgs, { mwOpen, fanOpen, numbers: deliveryNumbers(tree), stores: lo.stores, scope: 'full', participants: trace.participants, trigger: depth ? null : sh.trigger?.() ?? null, icalls: depth ? false : sh.icalls?.() ?? false, decisions: depth ? [] : trace.decisions ?? [], dbOpen: depth ? null : sh.dbOpen?.() ?? null, repeats: trace.detail === 'simple', drawnAt });
-      b.storeOn = !depth && !!sh.onStore; b.storeRow = opts.storeRow !== false;
+      b.storeOn = !depth && !!sh.onStore; b.storeRow = opts.storeRow === true;
       b.internal = depth ? null : sh.internal?.() ?? null; // 0.38.0: the lazy "⊕ internal" control under each service head (null: everything is loaded)
       groupLane(b, host.subs, opts.bands, marks(), (cols) => laneSlots(cols, undefined, host.env), host.env, opts.order !== 'calls'); // 0.28.1: the components of one subsystem together and the bands over them; a colour per flow (before Squeeze, the walk and the drawing see the columns)
       return b; };
