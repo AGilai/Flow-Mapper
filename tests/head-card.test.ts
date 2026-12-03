@@ -1,7 +1,7 @@
 // #149: what a click on a lifeline head does, which heads get the ⋮ and the hover card, and what the card says.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { headAction, hasMore, headCardable, firstSection, headCardModel } from '../web/js/views/head-card-pure.js';
+import { headAction, hasMore, headCardable, firstSection, headCardModel, storeCardable, storeCardModel } from '../web/js/views/head-card-pure.js';
 import { aboutSections } from '../core/about-sections.ts';
 import { stripMarkdown } from '../core/markdown-strip.ts';
 

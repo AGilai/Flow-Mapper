@@ -1,6 +1,6 @@
 // Event wiring of a drawn lane: clicks, keys, menus, hover and the number tiles. Returns mark(label, on).
 
-import { headCardable } from './head-card-pure.js';
+import { headCardable, storeCardable } from './head-card-pure.js';
 
 export function wireEvents(head, body, { columns, events, bars }, { onMessage, onBar, onBarMenu, onParticipant, onNum, onNumHover, onFan, onMw, onBarTip, onSqueeze, onBand, onInternal, onDb, onPill, onStore, onHeadTip }) {
   const sqOf = (t) => t.closest?.('[data-sqfold]'); // a fold column: click opens it (squeeze off for the tab)
@@ -25,7 +25,7 @@ export function wireEvents(head, body, { columns, events, bars }, { onMessage, o
   head.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && intOf(ev.target)) { ev.preventDefault(); onInternal?.(intOf(ev.target).dataset.int); return; } if ((ev.key === 'Enter' || ev.key === ' ') && onBand && bandOf(ev.target)) { ev.preventDefault(); onBand(bandOf(ev.target).dataset.sub); return; } if (ev.key === 'Enter' || ev.key === ' ') { if (sqOf(ev.target)) { ev.preventDefault(); onSqueeze?.(); return; } const g = ev.target.closest?.('[data-p]'), c = g && columns[Number(g.dataset.p)]; if (c?.service && onParticipant && (ev.target === g || ev.target.closest?.('.head-more'))) { ev.preventDefault(); const r = ev.target.getBoundingClientRect(); onHeadTip?.(null); onParticipant(asP(c), r.left, r.bottom + 2, ev.target === g ? 'click' : 'menu'); } else if (c?.fan) { ev.preventDefault(); onFan?.(c.fan.topic); } else if (onStore && g?.classList.contains('store-hd')) { ev.preventDefault(); onStore(c, ev); } } });
   head.addEventListener('contextmenu', (ev) => { pm(ev); });
   if (onHeadTip) { // #149: the hover card on a component head (the caller delays it); keyboard focus shows it too; the ⋮ and the pills are not part of it
-    const cardOf = (t) => { const g = t.closest?.('[data-p]'), c = g && columns[Number(g.dataset.p)]; return c && headCardable(c) ? { c, g } : null; };
+    const cardOf = (t) => { const g = t.closest?.('[data-p]'), c = g && columns[Number(g.dataset.p)]; return c && (headCardable(c) || storeCardable(c)) ? { c, g } : null; };
     const enter = (ev) => { const k = cardOf(ev.target); if (k && cardOf(ev.relatedTarget ?? document.body)?.g !== k.g) onHeadTip(k.c, k.g); };
     const leave = (ev) => { const k = cardOf(ev.target); if (k && cardOf(ev.relatedTarget ?? document.body)?.g !== k.g) onHeadTip(null); };
     head.addEventListener('mouseover', enter); head.addEventListener('mouseout', leave); head.addEventListener('focusin', enter); head.addEventListener('focusout', leave);

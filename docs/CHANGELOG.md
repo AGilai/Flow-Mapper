@@ -5,6 +5,10 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
+## Unreleased
+
+- UI: store heads get the same hover card as component heads (name, Type, Instance, Owner, description) and no longer carry a native tooltip; View > "Store instance row" is now off by default (turn it on to get the band row back).
+
 ## 0.72.6 (2026-12-03): CR #152 #153 store bands
 
 - UI: CR #152: a store whose owner is on the diagram sits right after its owner and is banded with the owner's second-level group (Platform > SDP), not after the last component of the top-level subsystem.

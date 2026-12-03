@@ -15,9 +15,8 @@ import { drawBands, storeIcon } from './flow-draw-bands.js';
 import { externalCls, externalTag } from './flow-draw-external.js';
 import { headIcon, headIconOf, TEXT_X } from './flow-draw-icons.js';
 import { isLarge, LG_SHIFT } from './flow-head-large.js';
-import { isStoreHead, headLabel, HEAD_TIP } from './store-panel-pure.js';
-import { instanceOf } from './flow-stores-pure.js';
-import { hasMore, headCardable } from './head-card-pure.js';
+import { isStoreHead, headLabel } from './store-panel-pure.js';
+import { hasMore, headCardable, storeCardable } from './head-card-pure.js';
 
 export function drawHead({ storeOn, columns, heads, boxH, HEAD, bandH, bands, width, colX, isCh, headBox, folded, groups, marks, refs, edit, internal }) {
   const queueSrc = (c) => c.kind === 'source' && c.transport, top = 8 + bandH, tx = (c) => (isLarge(c) ? headBox(c) / 2 : c.kind === 'resource' || headIconOf(c) ? TEXT_X : 12), dy = (c) => (isLarge(c) ? LG_SHIFT : 0), mid = (c) => (isLarge(c) ? 'middle' : null); // CR #148: a head with its own icon centres its text under a large logo // a store head, or one with a product icon, has it before the name
@@ -31,7 +30,7 @@ export function drawHead({ storeOn, columns, heads, boxH, HEAD, bandH, bands, wi
       externalTag(c, headBox(c), boxH), internal && c.kind === 'service' && !c.external ? (internal.simple ? hiddenBadge(c, internal) : internalCtl(c, internal.state(c.service))) : null,
       storeOn && isStoreHead(c) ? s('path', { class: 'sp-aff', d: `M${headBox(c) - 19} 15h10M${headBox(c) - 19} 20h10M${headBox(c) - 19} 25h6` }) : null,
       hasMore(c) ? moreBtn(c) : null,
-      headCardable(c) ? null : s('title', {}, c.trigger ? `${c.label}: a client app. Starts when: ${c.trigger}` : c.callers ? `${c.callers.length === 1 ? 'Client app' : `${c.callers.length} client apps`} that call this entry: ${c.callers.join(', ')}` : c.kind === 'resource' ? (c.stack ? `${c.label}: ${c.sub}` : `${c.label}\n${c.sub}`) + `\nInstance: ${instanceOf(c)}` + (storeOn && isStoreHead(c) ? `\n${HEAD_TIP}` : '') : c.folded ? `${c.folded.length} more queues: ${c.folded.map(chName).join(', ')}. Click to show them all.` : c.fan?.open ? `${c.label}. Click to fold the healthy queues again.` : c.label))));
+      headCardable(c) || storeCardable(c) ? null : s('title', {}, c.trigger ? `${c.label}: a client app. Starts when: ${c.trigger}` : c.callers ? `${c.callers.length === 1 ? 'Client app' : `${c.callers.length} client apps`} that call this entry: ${c.callers.join(', ')}` : c.folded ? `${c.folded.length} more queues: ${c.folded.map(chName).join(', ')}. Click to show them all.` : c.fan?.open ? `${c.label}. Click to fold the healthy queues again.` : c.label))));
   /** "N hidden" (0.44.0, #90): the Simple view's badge under a service head, in the pill's place: the internal steps the view left out. Click or Enter opens External with that service opened. */
   function hiddenBadge(c, internal) {
     const n = internal.hidden(c.service);

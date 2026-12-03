@@ -97,7 +97,7 @@ export async function render({ main, query }) {
     squeeze: (v) => { opts.squeeze = v; sqSave(v); views.forEach((vw, k) => { vw.resetSqueeze(); if (k === S.active) vw.draw(); else stale.add(k); }); },
     hints: (v) => { opts.th = v; persist(); redraw(); },
     depth: (d) => { opts.depth = d; persist(); redraw(); },
-    reset: () => { const th = hintsDefault(isDesign()); if (!opts.stores) act.stores(true); if (subs.assigned && !opts.bands) act.bands(true); if (!opts.storeRow) act.storeRow(true); if (opts.frontier) act.frontier(false); if (!opts.merge) act.merge(true); if (opts.order !== 'subsystem') act.order('subsystem'); if (hasFamilies(state.env) && modeOf(state.env) !== 'domain') act.colorBy('domain'); if (!opts.squeeze) act.squeeze(true); if (opts.th !== th) act.hints(th); if (opts.depth !== 'all') act.depth('all'); },
+    reset: () => { const th = hintsDefault(isDesign()); if (!opts.stores) act.stores(true); if (subs.assigned && !opts.bands) act.bands(true); if (opts.storeRow) act.storeRow(false); if (opts.frontier) act.frontier(false); if (!opts.merge) act.merge(true); if (opts.order !== 'subsystem') act.order('subsystem'); if (hasFamilies(state.env) && modeOf(state.env) !== 'domain') act.colorBy('domain'); if (!opts.squeeze) act.squeeze(true); if (opts.th !== th) act.hints(th); if (opts.depth !== 'all') act.depth('all'); },
   };
   const stepMenu = createStepMenu({ bar: opts.sb, arrows: opts.sd, hl: opts.hl, cb: opts.cb, dflt: arrowsDefault(isDesign()), inline: true, onChange: ({ bar, arrows, hl, cb }) => {
     const arrowsMoved = arrows !== opts.sd; opts.sb = bar; opts.sd = arrows; opts.hl = hl; opts.cb = cb; persist();

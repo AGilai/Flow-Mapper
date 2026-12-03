@@ -11,6 +11,15 @@ export const hasMore = (c) => !!c?.service && !c.fan;
 /** Does the head show the hover card? A plain component head: client-app triggers and caller lists keep their own <title> tooltip. */
 export const headCardable = (c) => !!c?.service && !c.fan && !c.trigger && !c.callers && c.kind !== 'resource';
 
+/** CR #153 follow-up: a store head (Redis key, Mongo collection, Dynamo table...) shows the card too, with its instance. */
+export const storeCardable = (c) => !!c && c.kind === 'resource';
+const STORE_TYPES = { redis: 'Redis key', mongodb: 'Mongo collection', dynamodb: 'DynamoDB table' };
+/** What the card of a store head shows: name (key pattern / collection / table), Type, Instance ("redis: lo-sd-redis"), Owner (or null), the description (or ''). `strip`: stripMarkdown. */
+export function storeCardModel(c, description, strip = (x) => x) {
+  const text = strip(description) || '';
+  return { name: c.stack ? `${c.store} (${c.collections} collections)` : c.label, type: c.stack ? `${STORE_TYPES[c.storeKind] ?? c.storeKind} (folded)` : STORE_TYPES[c.storeKind] ?? c.storeKind ?? 'Data store', instance: `${c.storeKind}: ${c.store}`, owner: c.owner || null, text, empty: !text };
+}
+
 /** The first About section with text: { heading, text } or null. `sections`: core/about-sections `aboutSections(md)`; `strip`: core/markdown-strip `stripMarkdown`. */
 export function firstSection(sections, strip) {
   for (const s of sections ?? []) { const text = strip(s.body); if (text) return { heading: s.title || '', text }; }
