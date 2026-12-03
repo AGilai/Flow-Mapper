@@ -88,6 +88,18 @@
     {
       "key": "devices",
       "label": "Devices"
+    },
+    {
+      "key": "lo-sd",
+      "label": "Platform"
+    },
+    {
+      "key": "lo-sd/sdp",
+      "label": "SDP"
+    },
+    {
+      "key": "lo-sd/gcp",
+      "label": "GCP"
     }
   ],
   "services": [
@@ -335,6 +347,18 @@
     {
       "name": "lo-ec-agent",
       "groupPath": "agent"
+    },
+    {
+      "name": "lo-sd-front",
+      "groupPath": "edge"
+    },
+    {
+      "name": "lo-sd-cache",
+      "groupPath": "lo-sd/sdp"
+    },
+    {
+      "name": "lo-sd-core",
+      "groupPath": "lo-sd/gcp"
     }
   ],
   "createdBy": "seed"

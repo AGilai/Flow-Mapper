@@ -14,5 +14,7 @@ export const mergeStored = () => { try { return localStorage.getItem('flow-mappe
 export const mergeSave = (on) => { try { localStorage.setItem('flow-mapper.merge', on ? '1' : '0'); } catch { /* storage unavailable */ } };
 export const sqSave = (on) => { try { localStorage.setItem('flow-mapper.squeeze', on ? '1' : '0'); } catch { /* storage unavailable */ } };
 // Lifeline order (#138): 'subsystem' (default, the components of a subsystem together) or 'calls' (first appearance), remembered per viewer; `order=calls` in the URL wins for a link.
+export const storeRowStored = () => { try { return localStorage.getItem('flow-mapper.store-row') !== '0'; } catch { return true; } }; // CR #153
+export const storeRowSave = (on) => { try { localStorage.setItem('flow-mapper.store-row', on ? '1' : '0'); } catch { /* storage unavailable */ } };
 export const orderStored = () => { try { return localStorage.getItem('flow-mapper.order') === 'calls' ? 'calls' : 'subsystem'; } catch { return 'subsystem'; } };
 export const orderSave = (o) => { try { localStorage.setItem('flow-mapper.order', o === 'calls' ? 'calls' : 'subsystem'); } catch { /* storage unavailable */ } };

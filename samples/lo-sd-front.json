@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "lo-sd-front",
+    "kind": "service",
+    "team": "edge",
+    "repo": "github.com/acme/lo-sd-front",
+    "language": "typescript",
+    "description": "Demo CR #152/#153: entry, calls lo-sd-cache then lo-sd-core"
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-03T09:00:00Z",
+  "commit": "152153a",
+  "functions": [
+    {
+      "id": "go",
+      "name": "go",
+      "file": "src/go.ts",
+      "line": 5,
+      "steps": [
+        {
+          "seq": 1,
+          "type": "egress",
+          "target": "o.cache"
+        },
+        {
+          "seq": 2,
+          "type": "egress",
+          "target": "o.core"
+        }
+      ]
+    }
+  ],
+  "ingress": [
+    {
+      "id": "in.go",
+      "bindKey": "http:GET lo-sd-front/go",
+      "transport": "http",
+      "handler": "go",
+      "entryPoint": true,
+      "details": {
+        "method": "GET",
+        "path": "/go"
+      }
+    }
+  ],
+  "egress": [
+    {
+      "id": "o.cache",
+      "bindKey": "http:GET lo-sd-cache/lookup",
+      "transport": "http",
+      "mode": "sync"
+    },
+    {
+      "id": "o.core",
+      "bindKey": "http:GET lo-sd-core/core",
+      "transport": "http",
+      "mode": "sync"
+    }
+  ]
+}

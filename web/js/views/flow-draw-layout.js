@@ -78,12 +78,12 @@ export function layoutLane(lane, fit = 0, sq = null, marks = null, edit = false,
   const subCh = COLW < COL_MIN ? Math.max(10, Math.floor((COLW - 22) / 5.8)) : SUB_CH; // narrowed heads (Squeeze, last stage) wrap the sub line shorter
   const heads = columns.map((c) => (c.sub === 'queue delivery' ? { name: clampLines(wrapId(c.label.replace(/^[^:]+:/, ''), nameCh(c)), nameCh(c)), sub: [] } : { big: isLarge(c), name: clampLines(wrapId(c.label, nameCh(c)), nameCh(c)), sub: isLarge(c) ? (isCh(c) || (c.kind === 'source' && c.transport) ? [c.sub ?? ''] : []) : isCh(c) ? [c.sub] : wrapId(c.sub ?? '', c.kind === 'resource' ? Math.max(10, Math.floor((headW(c, COLW) - 38) / 5.8)) : subCh) }));
   const boxH = 12 + Math.max(...heads.map((x, i) => x.name.length * LINE_H + x.sub.length * 13 + largeExtra(columns[i]))) + 6, // CR #148: a head with a large logo grows the box
-     grp = lane.group ?? null, subRuns = grp ? subBands(columns, folded, grp.subOf, undefined, brk) : [], sub2Runs = grp?.subOf2 ? subSubBands(columns, folded, grp.subOf2, brk) : [], hasStore = columns.some((c) => c.kind === 'resource');
+     grp = lane.group ?? null, subRuns = grp ? subBands(columns, folded, grp.subOf, undefined, brk) : [], sub2Runs = grp?.subOf2 ? subSubBands(columns, folded, grp.subOf2, brk) : [], hasStore = lane.storeRow !== false && columns.some((c) => c.kind === 'resource'); // CR #153: View > Store instance row
   const bandH = BAND_H * ((subRuns.length ? 1 : 0) + (sub2Runs.length ? 1 : 0) + (hasStore ? 1 : 0)), HEAD = boxH + 16 + bandH + (lane.internal ? INT_H : 0); // bandH: the band rows over the heads (flow-draw-bands.js): subsystems on top, then the sub-subsystems, then data stores
   if (grp && columns[0]?.kind === 'source' && columns[0].transport && !folded.has(0) && !subRuns.some((r) => r.from === 0)) subRuns.unshift({ key: ENTRY, from: 0, to: 0 }); // #140: a flow that starts at a queue: its first column is labelled Entry, not left bare beside another domain's band
   const subRow = subRuns.map((r) => ({ ...r, sub: true, row: 0, label: entryLabel(r, columns, grp), icon: grp.info(r.key)?.icon ?? null, mark: grp.markOf(r.key) }));
   const sub2Row = sub2Runs.map((r) => ({ ...r, sub: true, sub2: true, row: 1, label: grp.subLabel(r.key), icon: null, mark: null }));
-  const bands = [...subRow, ...sub2Row, ...bandsOf(columns, folded).map((b) => ({ ...b, row: (subRuns.length ? 1 : 0) + (sub2Runs.length ? 1 : 0) }))];
+  const bands = [...subRow, ...sub2Row, ...bandsOf(columns, folded, lane.storeRow !== false).map((b) => ({ ...b, row: (subRuns.length ? 1 : 0) + (sub2Runs.length ? 1 : 0) }))];
   const frames = altFrames(lane.altMsgs), strips = stripsByRow(frames, lane.altRows);
   const nStrips = (r) => strips.get(r)?.length ?? 0;
   const top = [], ys = [];

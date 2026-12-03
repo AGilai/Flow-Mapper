@@ -73,6 +73,7 @@ function placeStores(cols, subOf, orig = cols) {
   const tail = [], at = () => Math.max(0, out.findLastIndex((c) => isSvc(c) || placed.has(c))) + 1;
   for (const c of stores) {
     if (c.owner && !onDiagram(out, c.owner)) { after(out, accessorOf(c, orig), c, placed); placed.add(c); continue; } // #139: the owner has no lifeline here: right after the first component that calls the store
+    if (c.owner && subOf(c.owner) && !c.bandOwner) { const o = out.find((x) => isSvc(x) && x.service === c.owner); if (o) { after(out, o, c, placed); placed.add(c); continue; } } // #152: an owner on the diagram: right after it (and its earlier stores), inside its own second-level band
     const k = memberOf(c, subOf), i = k === SHARED ? -1 : lastOf(k);
     if (i >= 0) { out.splice(i + 1, 0, c); placed.add(c); } else tail.push(c);
   }
@@ -85,7 +86,7 @@ function placeStores(cols, subOf, orig = cols) {
 
 /** #142: the column indexes where a subsystem band ends and the next begins (index i: columns i-1 and i are in different bands), so Squeeze never folds across it (foldGroups, displayCols, subBands take it as `brk`). */
 export const bandBreaks = (columns, subOf, subOf2 = null) => {
-  const out = new Set(), key = (c) => `${memberOf(c, subOf)}\n${subOf2 ? (isSvc(c) ? subOf2(c.service) : isCh(c) && bandOwner(c) ? subOf2(bandOwner(c)) : isRes(c) && c.bandOwner ? subOf2(c.bandOwner) : '') ?? '' : ''}`;
+  const out = new Set(), key = (c) => `${memberOf(c, subOf)}\n${subOf2 ? (isSvc(c) ? subOf2(c.service) : isCh(c) && bandOwner(c) ? subOf2(bandOwner(c)) : isRes(c) && bandOwner(c) ? subOf2(bandOwner(c)) : '') ?? '' : ''}`;
   for (let i = 1; i < columns.length; i++) if (key(columns[i]) !== key(columns[i - 1])) out.add(i);
   return out;
 };
@@ -113,7 +114,7 @@ export function subBands(columns, folded, subOf, keyOf = (c) => memberOf(c, subO
 }
 
 /** The sub-subsystem band row (0.50.0): runs of neighbouring component heads of one second groupPath level, keyed `platform/gcp`. A component with no second level, a store and an unowned channel have none and end the run; an owned channel has its owner's. */
-export const subSubBands = (columns, folded, sub2Of, brk = null) => subBands(columns, folded, null, (c) => (isSvc(c) ? sub2Of(c.service) : isCh(c) && bandOwner(c) ? sub2Of(bandOwner(c)) : isRes(c) && c.bandOwner ? sub2Of(c.bandOwner) : ''), brk);
+export const subSubBands = (columns, folded, sub2Of, brk = null) => subBands(columns, folded, null, (c) => (isSvc(c) ? sub2Of(c.service) : isCh(c) && bandOwner(c) ? sub2Of(bandOwner(c)) : isRes(c) && bandOwner(c) ? sub2Of(bandOwner(c)) : ''), brk);
 
 /** The width a subsystem band needs to show its whole label (0.60.1, #127): the icon or left pad, 6.8 px a character, the New spark, and the Edit "+". */
 export const bandLabelPx = (label, { icon = false, isNew = false, sub2 = false, add = false } = {}) => Math.ceil(label.length * 6.8) + (icon && !sub2 ? 28 : 10) + (isNew ? 22 : 8) + (add ? 22 : 0);

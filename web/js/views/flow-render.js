@@ -64,7 +64,7 @@ export function createFlowRender({ trace, tree, key, ancestors = [], sticky = tr
     const lo = laneOpts();
     const msgs = trace.messages.filter((m) => m.depth <= lo.maxDepth);
     const build = (drawnAt) => { const b = buildLane(msgs, { mwOpen, fanOpen, numbers: deliveryNumbers(tree), stores: lo.stores, scope: 'full', participants: trace.participants, trigger: depth ? null : sh.trigger?.() ?? null, icalls: depth ? false : sh.icalls?.() ?? false, decisions: depth ? [] : trace.decisions ?? [], dbOpen: depth ? null : sh.dbOpen?.() ?? null, repeats: trace.detail === 'simple', drawnAt });
-      b.storeOn = !depth && !!sh.onStore;
+      b.storeOn = !depth && !!sh.onStore; b.storeRow = opts.storeRow !== false;
       b.internal = depth ? null : sh.internal?.() ?? null; // 0.38.0: the lazy "⊕ internal" control under each service head (null: everything is loaded)
       groupLane(b, host.subs, opts.bands, marks(), (cols) => laneSlots(cols, undefined, host.env), host.env, opts.order !== 'calls'); // 0.28.1: the components of one subsystem together and the bands over them; a colour per flow (before Squeeze, the walk and the drawing see the columns)
       return b; };

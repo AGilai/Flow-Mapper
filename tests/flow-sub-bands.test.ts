@@ -26,7 +26,7 @@ test('groupColumns: each sub-subsystem stays together inside its subsystem', () 
 
 test('subSubBands: runs of one second level, none for a component without it; a store or a fold decides the run', () => {
   const cols = [svc('web'), svc('gcp'), svc('sdp'), svc('sdp2'), store('res:r', 'sdp'), svc('cons')];
-  assert.deepEqual(subSubBands(cols, new Set(), sub2Of), [{ key: 'platform/gcp', from: 1, to: 1 }, { key: 'platform/sdp', from: 2, to: 3 }, { key: 'platform/sdp', from: 5, to: 5 }]);
+  assert.deepEqual(subSubBands(cols, new Set(), sub2Of), [{ key: 'platform/gcp', from: 1, to: 1 }, { key: 'platform/sdp', from: 2, to: 5 }]); // CR #152: an owned store has its owner's second level, so the run goes on through it
   assert.deepEqual(subBands(cols, new Set(), subOf).map((b: any) => b.key), ['edge', 'platform'], 'the subsystem row is unchanged');
   assert.deepEqual(subSubBands([svc('web'), svc('gcp')], new Set(), () => ''), [], 'nothing deep: no sub-subsystem band');
   assert.deepEqual(subSubBands([svc('gcp'), svc('sdp'), svc('sdp2')], new Set([1, 2]), sub2Of), [{ key: 'platform/gcp', from: 0, to: 0 }, { key: 'platform/sdp', from: 1, to: 2 }], 'a fold of one sub-subsystem joins its run');
@@ -85,4 +85,17 @@ test('groupColumns: an entry queue is followed by its owner band, which merges w
   const out = groupColumns([q, svc('agent'), svc('ctl'), svc('cache')], (s: string) => S[s] ?? '', () => '', ['agent', 'platform']);
   assert.deepEqual(names(out), ['ch:q', 'ctl', 'cache', 'agent']);
   assert.deepEqual(subBands(out, new Set(), (s: string) => S[s] ?? '').map((b: any) => [b.key, b.from, b.to]), [['platform', 0, 2], ['agent', 3, 3]]);
+});
+
+// CR #152: a store whose owner is on the diagram sits right after its owner, inside the owner's second-level band.
+test('CR #152: a store follows its owner into the owner sub-band, not after the last component of the top-level subsystem', () => {
+  const OWN: Record<string, string> = { app: 'edge', own: 'platform', core: 'platform' };
+  const OWN2: Record<string, string> = { own: 'platform/sdp', core: 'platform/gcp' };
+  const o = (s: string) => OWN[s] ?? '', o2 = (s: string) => OWN2[s] ?? '';
+  const out = groupColumns([svc('app'), svc('own'), svc('core'), store('res:cache', 'own')], o, o2);
+  assert.deepEqual(names(out), ['app', 'own', 'res:cache', 'core'], 'right after its owner, before the next component of Platform');
+  assert.deepEqual(subSubBands(out, new Set(), o2), [{ key: 'platform/sdp', from: 1, to: 2 }, { key: 'platform/gcp', from: 3, to: 3 }], 'the store is in the SDP band');
+  assert.deepEqual(subBands(out, new Set(), o).map((b: any) => b.key), ['edge', 'platform'], 'the top level is one band');
+  const two = groupColumns([svc('app'), svc('own'), svc('core'), store('res:a', 'own'), store('res:b', 'own')], o, o2);
+  assert.deepEqual(names(two), ['app', 'own', 'res:a', 'res:b', 'core'], 'two stores of one owner keep their order');
 });
