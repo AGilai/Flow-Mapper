@@ -5,6 +5,11 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
+## Unreleased
+
+- UI: a Scenario choice now applies inside the async flows: the drawing of an expanded Async flows row follows the choice for the decisions that live in that flow (before it always drew the first arm, while the row's summary and counts followed the choice). "Open in tab" and "Full flow" from a row start with the choices of the tab they came from.
+- UI: the Scenario popover says under a decision where it lives ("in <flow> · async flow N") when it is not in the tab's own flow; choosing an arm opens and flashes that row.
+
 ## 0.72.4 (2026-12-02): Scenario popover and arm choice
 
 - UI: the Scenario popover stays inside the window (it opened off the left edge in a narrow window). An either/or arm made of plain notes now draws its notes on their component, so choosing that arm changes the drawn flow (it drew nothing before).

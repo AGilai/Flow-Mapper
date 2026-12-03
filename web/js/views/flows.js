@@ -130,8 +130,8 @@ export async function render({ main, query }) {
   const host = {
     env: state.env, marks, design: isDesign(), readOnly: false, opts, subs, panel, flowsEl, traceFor: data.traceFor, baseFor: data.baseFor, scen, onScenario: (k) => { if (k === S.active) persist(); }, describe: data.describe, desc, rootOf: (k) => T.flowRoot(k), isActive: (k) => S.active === k,
     openTab: (key, o) => { if (room(key)) commit(T.openTab(S, key, o)); },
-    openSub: (row, origin) => { const k = T.subKey(row, origin); if (room(k)) back.drill(k); },
-    openFull: (row, origin) => { const k = T.fullKey(row.service, row.ingress, origin, row.event); if (room(k)) back.drill(k); },
+    openSub: (row, origin) => { const k = T.subKey(row, origin); if (room(k)) { scen.inherit(k, origin); back.drill(k); } },
+    openFull: (row, origin) => { const k = T.fullKey(row.service, row.ingress, origin, row.event); if (room(k)) { scen.inherit(k, origin); back.drill(k); } },
     openMany: (rows, origin) => { // up to the cap, in list order; the first new tab comes up
       const { take, skipped, opened } = T.fitKeys(S, rows.map((r) => T.subKey(r, origin)));
       if (!opened) { if (skipped) capToast(); return; }

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "demo-sc-worker",
+    "kind": "service",
+    "team": "network-edge",
+    "description": "Demo (0.72.5): consumes the change queue. Its function has an either/or decision (plain write, or indexed write with one more call and one more store). Choosing the arm in the Scenario of demo-sc-pub changes the async flow drawn under it."
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-03T08:00:00Z",
+  "commit": "720005b",
+  "functions": [
+    {
+      "id": "onChange",
+      "name": "onChange",
+      "steps": [
+        { "seq": 1, "type": "resource", "target": "cacheDb", "operation": "load tenants", "access": "read" },
+        {
+          "seq": 2,
+          "type": "resource",
+          "target": "cacheDb",
+          "operation": "write plain",
+          "access": "write",
+          "alternatives": [
+            {
+              "group_id": "5c1a7e30-2b64-5d0f-9a11-720005c00001",
+              "name": "when indexing is on -> indexed write, else -> plain write",
+              "name_source": "template",
+              "llm_name": "Indexing (feature flag)",
+              "llm_provenance": null,
+              "depends_on": "data",
+              "guard": { "text": "config.get('indexing')", "file": "src/onChange.ts", "line": 21 },
+              "arms": [
+                { "arm": "plain", "label": "Plain", "step_ids": ["demo-sc-worker:onChange#2"] },
+                { "arm": "indexed", "label": "Indexed", "step_ids": ["demo-sc-worker:onChange#3", "demo-sc-worker:onChange#4"] }
+              ]
+            }
+          ]
+        },
+        { "seq": 3, "type": "call", "target": "rebuildIndex" },
+        { "seq": 4, "type": "resource", "target": "indexDb", "operation": "write index", "access": "write" }
+      ]
+    },
+    {
+      "id": "rebuildIndex",
+      "name": "rebuildIndex",
+      "steps": [
+        { "seq": 1, "type": "resource", "target": "indexDb", "operation": "compact", "access": "write" }
+      ]
+    }
+  ],
+  "ingress": [
+    { "id": "in.change", "bindKey": "sqs:demo-sc-changes-q", "transport": "sqs", "handler": "onChange" }
+  ],
+  "egress": [],
+  "resources": [
+    { "id": "cacheDb", "kind": "mongodb", "name": "demo-sc-db.cache", "bindKey": "mongodb:demo-sc-db/cache" },
+    { "id": "indexDb", "kind": "mongodb", "name": "demo-sc-db.index", "bindKey": "mongodb:demo-sc-db/index" }
+  ],
+  "channels": []
+}

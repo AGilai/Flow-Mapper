@@ -7,11 +7,12 @@ import { icon } from '../icons.js';
 import { armSelect, lockReason, depBadge } from './flow-decision-draw.js';
 import { levelOf, srcText } from './flow-decision-rows.js';
 import { changedCount, popPlace } from './flow-scenario-pure.js';
+import { rowOfHome, whereText } from './flow-scenario-where.js';
 
 const stop = (fn) => (ev) => { ev.preventDefault(); ev.stopPropagation(); fn(ev); }; // the header row is a <summary>: a click on a control must not fold the description
 
 /** createScenarioUi({ scen, st, srcUrl(at) }) -> { el, update(view), dispose() }. `st`: the tab's scenario state (detail, chosen). */
-export function createScenarioUi({ scen, st, srcUrl = () => null }) {
+export function createScenarioUi({ scen, st, srcUrl = () => null, rows = () => [], nameOf = () => '', reveal = () => {} }) {
   let view = null, pop = null, off = null;
   const chip = h('button.scn-chip', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-qa': 'scenario-chip', hidden: true, on: { click: stop(() => (pop ? close() : open())) } });
   const seg = h('div.seg.scn-seg', { role: 'group', 'aria-label': 'Detail', 'data-qa': 'detail-switch' }, [['simple', 'Simple', 'Each external call once, repeats counted, decisions shown together, internal steps hidden'], ['external', 'External', 'Calls between components, database operations and problems. Open a service to see its internal calls.'], ['full', 'Full', 'Every call, inside the services too']].map(([id, label, title]) =>
@@ -27,10 +28,12 @@ export function createScenarioUi({ scen, st, srcUrl = () => null }) {
   }
 
   function row(d, level) {
-    const sel = armSelect(d, (g, arm) => { scen.choose(g, arm); requestAnimationFrame(() => pop?.querySelector(`[data-g="${CSS.escape(g)}"]`)?.focus()); }, { id: null });
+    const home = scen.homes().get(d.group_id) ?? null, at = home ? rowOfHome(home, rows()) : null; // 0.72.5: a decision that lives only inside an async flow says where
+    const sel = armSelect(d, (g, arm) => { scen.choose(g, arm); const now = rowOfHome(home, rows()); requestAnimationFrame(() => { pop?.querySelector(`[data-g="${CSS.escape(g)}"]`)?.focus(); if (now) reveal(now.label); }); }, { id: null });
     sel.setAttribute('data-g', d.group_id);
     const src = srcText(d.lock?.source), url = d.lock ? srcUrl(d.lock.at) : null, gsrc = srcText(d.guard);
     return h('div.scn-d', { class: level ? 'nested' : '' }, h('div.scn-dn', level ? h('span.dec-nest', '└ ') : null, h('span.t', { title: [d.name, d.template_name].filter(Boolean).join('\n') }, d.name)), sel,
+      home ? h('div.scn-in', { 'data-qa': 'scenario-where', title: 'This decision is inside an async flow below the diagram, not in the flow above it' }, h('span.arr', '↳'), h('span', whereText(home, at, nameOf(home.service, home.ingress)))) : null,
       d.lock ? h('div.scn-why', icon('lock'), h('span', `${lockReason(d)} · `, src ? (url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, src) : h('span.mono', src)) : null)) : null,
       d.depends_on === 'data' ? h('div.scn-dep', depBadge(d), gsrc ? h('span.mono.xs.muted', gsrc) : null) : null);
   }

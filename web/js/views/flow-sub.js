@@ -28,8 +28,8 @@ export function callerFor(first) {
 }
 
 /** The trace request of the flow a delivery row starts: its consumer's ingress with the delivered event (only that handler runs). */
-export function subRequest(row, { frontier = false } = {}) {
-  return { service: row.service, ingress: row.ingress, event: row.event ?? null, scope: 'full', maxMessages: 800, frontier: frontier ? '1' : null };
+export function subRequest(row, { frontier = false, choose = null } = {}) { // `choose` (0.72.5): the tab's scenario (`group:arm,...`), so the decisions inside this flow follow it
+  return { service: row.service, ingress: row.ingress, event: row.event ?? null, scope: 'full', maxMessages: 800, frontier: frontier ? '1' : null, ...(choose ? { choose } : {}) };
 }
 
 /** One key per distinct trace request: service, ingress, event, frontier. */
