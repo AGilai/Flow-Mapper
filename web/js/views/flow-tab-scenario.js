@@ -7,17 +7,17 @@ import { createScenarioUi } from './flow-scenario-ui.js';
 import { stepsText } from './flow-scenario-pure.js';
 
 /** createTabScenario({ data, host, key, visible(key), onView(view) }) -> { view, scen, ui, hooks, info(), range() }. host: { scen: createScenarios(...), baseFor, onScenario(key) }. */
-export function createTabScenario({ data, host, key, visible, onView, editAll = false }) {
+export function createTabScenario({ data, host, key, visible, onView, editAll = false, rows = () => [], reveal = () => {} }) {
   const st = host.scen.of(key);
   const srcUrl = (at) => scen.view().code?.[`step:${at}`]?.url ?? null;
-  const scen = createScenario({ st, base: data.trace, req: data.req, baseFor: host.baseFor, visible, editAll, onChange: (v) => { ui.update(v); onView(v); host.onScenario?.(key); } });
-  const ui = createScenarioUi({ scen, st, srcUrl });
+  const scen = createScenario({ st, base: data.trace, req: data.req, baseFor: host.baseFor, visible, editAll, onChange: (v) => { onView(v); ui.update(v); host.onScenario?.(key); } });
+  const ui = createScenarioUi({ scen, st, srcUrl, rows, reveal, nameOf: (s, i) => host.nameOf?.(s, i) ?? '' });
   const view = scen.view();
   ui.update(view);
   const lazy = () => !scen.isFull() && scen.view().scope !== 'intra';
   return {
     view, scen, ui,
-    hooks: { onChoose: scen.choose, onInternal: scen.toggleOpen, onDb: scen.toggleDb, dbOpen: () => st.dbOpen, srcUrl, icalls: () => scen.isFull() || st.open.size > 0,
+    hooks: { choices: () => scen.exportView().choose, onChoose: scen.choose, onInternal: scen.toggleOpen, onDb: scen.toggleDb, dbOpen: () => st.dbOpen, srcUrl, icalls: () => scen.isFull() || st.open.size > 0,
       internal: () => (st.detail === 'simple' && scen.view().scope !== 'intra' ? { simple: true, hidden: (svc) => scen.view().participants.find((p) => p.service === svc && p.kind === 'service')?.hiddenSteps ?? 0, state: (svc) => (scen.loading.has(svc) ? 'loading' : 'closed') } : lazy() ? { state: (svc) => (scen.loading.has(svc) ? 'loading' : st.open.has(svc) ? 'open' : 'closed') } : null) },
       expandHere: scen.expandHere, foldBack: scen.foldBack, unfolded: (k) => st.unfold.has(k), detail: () => st.detail,
     /** The header's "6 steps" / "6–7 steps": exact, or a range only while "Both" is chosen somewhere. */

@@ -28,6 +28,8 @@
 .scn-dn .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .scn-d .dec-sel { width: 100%; height: 32px; }
 .scn-why { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; }
+.scn-in { display: flex; gap: 6px; font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; }
+.scn-in .arr { flex: none; }
 .scn-why svg { width: 13px; height: 13px; flex: none; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
 .scn-dep { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .scn-d a, .scn-why a { color: var(--accent); font-family: var(--mono); }

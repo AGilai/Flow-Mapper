@@ -10,6 +10,7 @@ import { viewOf } from '../../core/trace-view.js';
 import { dbRunOf } from '../../core/db-run.js';
 import { toast } from '../dom.js';
 import { detailSave } from './flow-prefs.js';
+import { homes } from './flow-scenario-where.js';
 import { setChoice, chooseObject, applyChoose, decodeChoose, hiddenByArm, showChoices, prune, seedAll } from './flow-scenario-pure.js';
 
 export function createScenario({ st, base: first, req, baseFor, visible = () => false, onChange = () => {}, editAll = false }) {
@@ -18,7 +19,7 @@ export function createScenario({ st, base: first, req, baseFor, visible = () => 
   const heldOf = (t) => ({ kind: kindOf(t), open: new Set(st.detail === 'external' ? st.open : []) }); // what `base` holds: the Simple view, the External one (plus the services opened), or everything (0.44.0)
   let have = heldOf(first);
   have.full = have.kind === 'full';
-  const loading = new Set();
+  const loading = new Set(), homed = { base: null, map: new Map() };
   /** The default of every decision is All in edit mode of a design draft and in Full (#115: Full draws every arm as alt / else); the URL's `ch=` is written against it. */
   const intra = () => base.scope === 'intra';
   const all = () => editAll || (st.detail === 'full' && !intra());
@@ -28,7 +29,7 @@ export function createScenario({ st, base: first, req, baseFor, visible = () => 
   const resolveCh = () => { // the link's `ch=` meets the flow's decisions: unknown groups and arms are dropped with a toast
     const r = applyChoose(decisions(), decodeChoose(st.rawCh), all());
     st.chosen = r.chosen; st.rawCh = null; st.resolved = true;
-    if (r.dropped) toast('Part of the link\'s scenario does not apply to this flow. It was dropped.', 4500);
+    if (r.dropped && !st.inherited) toast('Part of the link\'s scenario does not apply to this flow. It was dropped.', 4500);
   };
   if (!st.resolved && kindOf(base) !== 'simple') resolveCh(); // a Simple trace carries no decisions: the link's `ch=` waits (kept as text) until External is loaded
   // Edit mode of a design draft (0.38.1): every decision not seen yet starts on All, so editing never hides a branch; leaving edit mode takes those back.
@@ -87,6 +88,8 @@ export function createScenario({ st, base: first, req, baseFor, visible = () => 
     /** The scenario as trace-view parameters, for the Mermaid export of what the tab shows. */
     exportView: () => ({ detail: st.detail, unfold: [...st.unfold].join(',') || null, choose: Object.entries(chooseObject(st.chosen)).map(([g, a]) => `${g}:${a}`).join(',') || null, open: [...st.open].join(',') || null, dbOpen: [...st.dbOpen].join(',') || null, group: '1' }),
     editAll: () => all(),
+    /** Decisions that live inside an async row's flow (flow-scenario-where.js), of the trace held now (every arm). */
+    homes: () => { if (homed.base !== base) { homed.base = base; homed.map = kindOf(base) === 'simple' ? new Map() : homes(base.messages); } return homed.map; },
     /** #86: the view with no DB runs folded: every operation is a message (the store panel lists them one by one). */
     ungrouped: () => viewOf(base, { choose: chooseObject(st.chosen), detail: intra() ? 'full' : st.detail, open: [...st.open], dbOpen: [], group: false, unfold: [] }),
     /** The run holding the message `key` (core/db-run.ts), found in the view with no run expanded: its key, members and calls; null when it is no run member. */

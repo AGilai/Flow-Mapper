@@ -84,7 +84,7 @@ export function createFlowRender({ trace, tree, key, ancestors = [], sticky = tr
     if (sel) laneBox.querySelector(sel)?.focus({ preventScroll: true });
   }
   const makeFlow = async (row, childAncestors) => {
-    const t = await sh.traceFor(subRequest(row, opts));
+    const t = await sh.traceFor(subRequest(row, { ...opts, choose: sh.choices?.() ?? null }));
     return createFlowRender({ trace: t, tree: asyncTree(t.messages, row.label, knownOutside(tree.known, row.label)), key, ancestors: childAncestors, sticky: false, depth: depth + 1, root: top }, sh);
   };
   function drawIndex() {
