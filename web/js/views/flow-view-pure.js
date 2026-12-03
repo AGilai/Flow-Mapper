@@ -15,12 +15,13 @@ export const legendSave = (on, st) => writeKey('flow-legend', on ? '1' : '0', st
 
 /**
  * The options that differ from their default, as a list of names (its length is the count on the View button).
- * o: { bands (null when the environment has no subsystems), stores, frontier, merge, squeeze, order, hints, hintsDefault, depth, sb, sd, sdDefault, size, hideText, caption, legend, coverage }.
+ * o: { bands (null when the environment has no subsystems), stores, storeRow, frontier, merge, squeeze, order, hints, hintsDefault, depth, sb, sd, sdDefault, size, hideText, caption, legend, coverage }.
  */
 export function nonDefault(o) {
   const out = [];
   if (o.bands === false) out.push('Group by subsystem');
   if (o.stores === false) out.push('Data stores');
+  if (o.storeRow === false) out.push('Store instance row');
   if (o.frontier === true) out.push('Frontier');
   if (o.merge === false) out.push('One arrow per target');
   if (o.order === 'calls') out.push('Order');

@@ -51,9 +51,14 @@ export function orderStores(cols) {
   return [...cols].sort((a, b) => first.get(a.group) - first.get(b.group) || a.ci - b.ci);
 }
 
+/** CR #153: the instance a store head belongs to, for its tooltip: `redis: sdp-redis`. */
+export const instanceOf = (c) => `${c.storeKind}: ${c.store}`;
+
 /** The bands over the heads: runs of neighbouring lifelines of one store. columns: the lane's columns; folded: Set of squeezed indexes. -> [{ from, to, group, label }] */
-export function bandsOf(columns, folded = new Set()) {
+/** `on` false (CR #153, View > Store instance row): no instance rows at all; the head's tooltip and the store panel name the instance instead. */
+export function bandsOf(columns, folded = new Set(), on = true) {
   const out = [];
+  if (!on) return out;
   columns.forEach((c, i) => {
     if (c.kind !== 'resource' || folded.has(i)) return;
     const last = out[out.length - 1];

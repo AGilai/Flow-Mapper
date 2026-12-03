@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "full",
+  "env": "prod",
+  "service": {
+    "name": "lo-sd-cache",
+    "kind": "service",
+    "team": "platform",
+    "repo": "github.com/acme/lo-sd-cache",
+    "language": "typescript",
+    "description": "Demo CR #152: owns the Redis store, in the second level lo-sd/sdp; the store must sit right after it, in the SDP band, not after lo-sd-core"
+  },
+  "version": 1,
+  "harvestedAt": "2026-12-03T09:00:00Z",
+  "commit": "152153a",
+  "functions": [
+    {
+      "id": "go",
+      "name": "go",
+      "file": "src/go.ts",
+      "line": 5,
+      "steps": [
+        {
+          "seq": 1,
+          "type": "resource",
+          "target": "c",
+          "operation": "get",
+          "access": "read"
+        }
+      ]
+    }
+  ],
+  "ingress": [
+    {
+      "id": "in.go",
+      "bindKey": "http:GET lo-sd-cache/lookup",
+      "transport": "http",
+      "handler": "go",
+      "entryPoint": true,
+      "details": {
+        "method": "GET",
+        "path": "/lookup"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "c",
+      "kind": "redis",
+      "name": "lo sd cache",
+      "bindKey": "redis:lo-sd-redis/net:{id}"
+    }
+  ]
+}

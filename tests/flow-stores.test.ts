@@ -6,7 +6,7 @@ import { trace } from '../core/trace.ts';
 import { accessOf } from '../core/stores.ts';
 import { sampleModel } from './helpers.ts';
 // @ts-ignore plain JS modules shared with the browser
-import { MAX_COLLECTION_LIFELINES, splitStore, opLabel, isWrite, foldedStores, storeColumn, arrowLabel, stepLabel, bandsOf } from '../web/js/views/flow-stores-pure.js';
+import { MAX_COLLECTION_LIFELINES, splitStore, opLabel, isWrite, foldedStores, storeColumn, arrowLabel, stepLabel, bandsOf, instanceOf } from '../web/js/views/flow-stores-pure.js';
 // @ts-ignore
 import { buildLane } from '../web/js/views/flow-lane.js';
 // @ts-ignore
@@ -109,4 +109,11 @@ test('the sample flows draw: login has 3 collections, the audit export folds 7',
   assert.deepEqual(a.columns.filter((c: any) => c.kind === 'resource').map((c: any) => c.label), ['users', 'devices', 'sessions']);
   const b = buildLane(run('in.auditExport').messages, { scope: 'full', participants: run('in.auditExport').participants });
   assert.deepEqual(b.columns.filter((c: any) => c.kind === 'resource').map((c: any) => c.label), ['identity-db (7 collections)']);
+});
+
+test('CR #153: bandsOf with the instance row off returns no instance rows; the head names its instance', () => {
+  const cols = [{ kind: 'resource', group: 'redis:r1', store: 'r1', storeKind: 'redis' }, { kind: 'resource', group: 'redis:r1', store: 'r1', storeKind: 'redis' }];
+  assert.equal(bandsOf(cols).length, 1);
+  assert.deepEqual(bandsOf(cols, new Set(), false), []);
+  assert.equal(instanceOf(cols[0]), 'redis: r1');
 });

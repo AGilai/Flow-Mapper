@@ -5,6 +5,11 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
+## Unreleased
+
+- UI: CR #152: a store whose owner is on the diagram sits right after its owner and is banded with the owner's second-level group (Platform > SDP), not after the last component of the top-level subsystem.
+- UI: CR #153: View > "Store instance row" (default on, remembered per viewer) shows or hides the band row with the store instance ("redis: sdp-redis") over store heads; the head tooltip always names the instance.
+
 ## 0.72.5 (2026-12-03): Scenario choices apply inside async flows
 
 - UI: a Scenario choice now applies inside the async flows: the drawing of an expanded Async flows row follows the choice for the decisions that live in that flow (before it always drew the first arm, while the row's summary and counts followed the choice). "Open in tab" and "Full flow" from a row start with the choices of the tab they came from.
