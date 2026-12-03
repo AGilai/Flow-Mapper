@@ -5,10 +5,10 @@ fields, MCP tools, and anything breaking. Read it after every `git pull`. UI-onl
 in [API.md](API.md), [DESIGN-IMPORT.md](DESIGN-IMPORT.md) and [HARVESTER-GUIDE.md](HARVESTER-GUIDE.md); demos are in
 [DEMOS.md](DEMOS.md). **Breaking** marks a change that needs an update on your side.
 
-## Unreleased
+## 0.72.6 (2026-12-03): CR #152 #153 store bands
 
 - UI: CR #152: a store whose owner is on the diagram sits right after its owner and is banded with the owner's second-level group (Platform > SDP), not after the last component of the top-level subsystem.
-- UI: CR #153: View > "Store instance row" (default on, remembered per viewer) shows or hides the band row with the store instance ("redis: sdp-redis") over store heads; the head tooltip always names the instance.
+- UI: CR #153: View > "Store instance row" (default on, remembered per viewer) shows or hides the band row with the store instance ("redis: cache-redis") over store heads; the head tooltip always names the instance.
 
 ## 0.72.5 (2026-12-03): Scenario choices apply inside async flows
 
